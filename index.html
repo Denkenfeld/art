@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ArtPal ✏️</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+:root {
+  --coral:#FF6B47;--yellow:#FFD23F;--teal:#00D4AA;--purple:#B8B5FF;
+  --pink:#FF79C6;--navy:#0F0F1A;--card:#1A1A2E;--panel:rgba(12,12,24,0.93);
+  --border:rgba(255,255,255,0.12);--txt:rgba(255,255,255,0.9);
+  --sub:rgba(255,255,255,0.5);--radius:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--navy);font-family:'Nunito',sans-serif;color:#fff;user-select:none;-webkit-user-select:none;}
+
+/* ── WELCOME ───────────────────────────────────────────────────── */
+#welcome{
+  position:fixed;inset:0;z-index:200;
+  background:linear-gradient(145deg,#1a0533 0%,#0d1b4b 40%,#003d3a 100%);
+  display:flex;flex-direction:column;align-items:center;overflow-y:auto;
+  padding:max(48px,env(safe-area-inset-top)) 24px max(32px,env(safe-area-inset-bottom));
+}
+.w-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.w-bg span{
+  position:absolute;animation:floaty linear infinite;font-size:1.8rem;opacity:0.25;
+}
+@keyframes floaty{
+  0%{transform:translateY(110vh) rotate(0deg);}
+  100%{transform:translateY(-20vh) rotate(360deg);}
+}
+.w-logo{
+  font-family:'Fredoka One',cursive;font-size:3.4rem;
+  background:linear-gradient(135deg,var(--yellow),var(--coral),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  text-shadow:none;filter:drop-shadow(0 4px 12px rgba(255,107,71,.4));
+  position:relative;z-index:1;margin-bottom:6px;
+  animation:logoBounce 1.2s ease;
+}
+@keyframes logoBounce{
+  0%{transform:scale(0) rotate(-10deg);}
+  70%{transform:scale(1.15) rotate(3deg);}
+  100%{transform:scale(1) rotate(0deg);}
+}
+.w-sub{font-size:1rem;color:var(--sub);margin-bottom:28px;position:relative;z-index:1;text-align:center;}
+
+.steps{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;position:relative;z-index:1;margin-bottom:28px;}
+.step{
+  background:rgba(255,255,255,0.07);
+  border:2px solid rgba(255,255,255,0.12);
+  border-radius:18px;padding:14px 16px;
+  display:flex;align-items:center;gap:14px;
+  animation:stepIn 0.5s ease both;
+}
+.step:nth-child(1){animation-delay:.15s;}
+.step:nth-child(2){animation-delay:.3s;}
+.step:nth-child(3){animation-delay:.45s;}
+@keyframes stepIn{from{opacity:0;transform:translateX(-20px);}to{opacity:1;transform:none;}}
+.step-num{
+  min-width:38px;height:38px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Fredoka One',cursive;font-size:1.3rem;
+  font-weight:900;flex-shrink:0;
+}
+.step:nth-child(1) .step-num{background:linear-gradient(135deg,var(--coral),var(--yellow));color:#fff;}
+.step:nth-child(2) .step-num{background:linear-gradient(135deg,var(--teal),var(--purple));color:#fff;}
+.step:nth-child(3) .step-num{background:linear-gradient(135deg,var(--pink),var(--coral));color:#fff;}
+.step-text{font-size:.87rem;line-height:1.45;color:rgba(255,255,255,.85);}
+.step-text b{display:block;font-size:.95rem;font-weight:900;margin-bottom:2px;}
+
+.w-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:300px;position:relative;z-index:1;}
+.w-btn{
+  padding:17px;border:none;border-radius:22px;
+  font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:900;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+  position:relative;transition:transform .1s,box-shadow .1s;
+  animation:btnPop .5s ease both;
+}
+.w-btn:nth-child(1){animation-delay:.6s;}
+.w-btn:nth-child(2){animation-delay:.75s;}
+@keyframes btnPop{from{opacity:0;transform:scale(.8);}to{opacity:1;transform:scale(1);}}
+.w-btn:active{transform:scale(.96);}
+.btn-gallery{
+  background:linear-gradient(135deg,var(--yellow),var(--coral));color:#fff;
+  box-shadow:0 6px 24px rgba(255,107,71,.45),0 4px 0 #c0400a;
+}
+.btn-gallery:active{box-shadow:0 2px 12px rgba(255,107,71,.3),0 0 0 #c0400a;transform:translateY(3px) scale(.97);}
+.btn-snap{
+  background:linear-gradient(135deg,var(--teal),var(--purple));color:#fff;
+  box-shadow:0 6px 24px rgba(0,212,170,.35),0 4px 0 #007f65;
+}
+.btn-snap:active{box-shadow:0 2px 12px rgba(0,212,170,.2),0 0 0 #007f65;transform:translateY(3px) scale(.97);}
+
+/* ── MAIN APP ──────────────────────────────────────────────────── */
+#app{display:none;position:fixed;inset:0;}
+#mainCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;}
+
+/* ── TOP BAR ───────────────────────────────────────────────────── */
+#topBar{
+  position:absolute;top:0;left:0;right:0;
+  padding:max(10px,env(safe-area-inset-top)) 14px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(to bottom,rgba(0,0,0,.65) 0%,transparent 100%);
+  z-index:30;pointer-events:none;
+}
+.t-logo{
+  font-family:'Fredoka One',cursive;font-size:1.35rem;
+  background:linear-gradient(135deg,var(--yellow),var(--coral));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  pointer-events:all;
+}
+.t-btns{display:flex;gap:8px;pointer-events:all;}
+.ibtn{
+  width:42px;height:42px;border-radius:50%;border:none;
+  background:rgba(255,255,255,.15);backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  font-size:1.15rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:#fff;transition:background .2s,transform .1s;border:1.5px solid rgba(255,255,255,.2);
+}
+.ibtn:active{transform:scale(.9);}
+.ibtn.on{background:rgba(255,210,63,.35);border-color:var(--yellow);}
+.ibtn.on-teal{background:rgba(0,212,170,.35);border-color:var(--teal);}
+
+/* ── CONTROLS PANEL ────────────────────────────────────────────── */
+#panel{
+  position:absolute;bottom:0;left:0;right:0;
+  background:var(--panel);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-radius:26px 26px 0 0;
+  border-top:1.5px solid var(--border);
+  z-index:30;transition:transform .35s cubic-bezier(.4,0,.2,1);
+  padding-bottom:max(16px,env(safe-area-inset-bottom));
+}
+#panel.mini{transform:translateY(calc(100% - 54px));}
+.p-drag{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px 6px;cursor:pointer;
+}
+.p-bar{
+  position:absolute;left:50%;transform:translateX(-50%);top:8px;
+  width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);
+}
+.p-title{font-size:.75rem;font-weight:800;color:var(--sub);text-transform:uppercase;letter-spacing:1.5px;}
+.p-chevron{background:none;border:none;color:var(--sub);font-size:1.1rem;cursor:pointer;padding:4px;}
+
+.p-inner{padding:0 14px 10px;}
+
+/* Sliders */
+.sg{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;}
+.sg-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.sl-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.sl-lbl{font-size:.72rem;font-weight:800;color:rgba(255,255,255,.7);}
+.sl-val{
+  font-size:.68rem;font-weight:800;color:#fff;
+  background:rgba(255,255,255,.12);padding:2px 7px;border-radius:8px;
+}
+
+input[type=range]{
+  width:100%;height:8px;border-radius:4px;outline:none;
+  -webkit-appearance:none;appearance:none;cursor:pointer;
+  background:rgba(255,255,255,.1);position:relative;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:22px;height:22px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5);cursor:pointer;
+  border:2.5px solid rgba(255,255,255,.3);
+}
+input[type=range]::-webkit-slider-runnable-track{border-radius:4px;}
+
+/* Track fills via background gradient */
+#sOpacity{background:linear-gradient(to right, rgba(255,255,255,.6) var(--p,60%), rgba(255,255,255,.1) var(--p,60%));}
+#sBright{background:linear-gradient(to right, var(--yellow) var(--p,50%), rgba(255,255,255,.1) var(--p,50%));}
+#sContrast{background:linear-gradient(to right, var(--coral) var(--p,50%), rgba(255,255,255,.1) var(--p,50%));}
+#sHue{background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);}
+#sSat{background:linear-gradient(to right, #888 var(--p,50%), var(--pink) var(--p,50%));}
+#sZoom{background:linear-gradient(to right, var(--teal) var(--p,50%), rgba(255,255,255,.1) var(--p,50%));}
+#sRot{background:linear-gradient(to right, var(--purple) var(--p,50%), rgba(255,255,255,.1) var(--p,50%));}
+#sGrid{background:linear-gradient(to right, #FFD23F var(--p,50%), rgba(255,255,255,.1) var(--p,50%));}
+#sGridOp{background:linear-gradient(to right, rgba(255,212,63,.8) var(--p,50%), rgba(255,255,255,.1) var(--p,50%));}
+
+/* More toggle */
+.more-tog{
+  display:flex;align-items:center;gap:8px;
+  font-size:.78rem;font-weight:800;color:var(--sub);
+  cursor:pointer;padding:4px 0 6px;border:none;background:none;
+  transition:color .2s;
+}
+.more-tog:hover{color:rgba(255,255,255,.8);}
+.mtog-arrow{transition:transform .3s;}
+.mtog-arrow.open{transform:rotate(90deg);}
+
+.adv{display:none;}
+.adv.open{display:block;}
+.adv .sg-row{margin-bottom:10px;}
+
+/* Action buttons */
+.p-acts{display:flex;gap:8px;padding-top:4px;}
+.abtn{
+  flex:1;padding:11px 6px;border:none;border-radius:16px;
+  font-family:'Nunito',sans-serif;font-size:.8rem;font-weight:900;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:transform .1s,box-shadow .1s;
+}
+.abtn:active{transform:scale(.95);}
+.abtn-sketch{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;box-shadow:0 4px 16px rgba(184,181,255,.3);}
+.abtn-reset{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1.5px solid rgba(255,255,255,.15);}
+.abtn-save{background:linear-gradient(135deg,var(--teal),#3B82F6);color:#fff;box-shadow:0 4px 16px rgba(0,212,170,.3);}
+
+/* ── SAVE MODAL ────────────────────────────────────────────────── */
+#saveModal{
+  display:none;position:fixed;inset:0;z-index:300;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  align-items:flex-end;justify-content:center;
+  padding-bottom:max(24px,env(safe-area-inset-bottom));
+}
+#saveModal.open{display:flex;}
+.modal-sheet{
+  background:var(--card);border:1.5px solid var(--border);
+  border-radius:26px;padding:24px;width:calc(100% - 32px);max-width:380px;
+  animation:sheetUp .3s ease;
+}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0;}to{transform:none;opacity:1;}}
+.modal-title{
+  font-family:'Fredoka One',cursive;font-size:1.4rem;text-align:center;
+  margin-bottom:18px;
+  background:linear-gradient(135deg,var(--yellow),var(--coral));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.mbtn{
+  width:100%;padding:15px;border:none;border-radius:18px;
+  font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:10px;margin-bottom:10px;transition:transform .1s;
+}
+.mbtn:active{transform:scale(.97);}
+.mbtn-comp{background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;}
+.mbtn-cam{background:linear-gradient(135deg,var(--teal),#3B82F6);color:#fff;}
+.mbtn-cancel{background:rgba(255,255,255,.08);color:rgba(255,255,255,.6);border:1.5px solid var(--border);}
+
+/* ── LOADING ───────────────────────────────────────────────────── */
+#loading{
+  display:none;position:fixed;inset:0;z-index:250;
+  background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  flex-direction:column;align-items:center;justify-content:center;gap:18px;
+}
+#loading.show{display:flex;}
+.spin{
+  width:52px;height:52px;border-radius:50%;
+  border:4px solid rgba(255,255,255,.15);border-top-color:var(--coral);
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.load-txt{font-family:'Fredoka One',cursive;font-size:1.2rem;color:rgba(255,255,255,.8);}
+
+/* ── TOAST ─────────────────────────────────────────────────────── */
+#toast{
+  position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-10px);
+  background:linear-gradient(135deg,var(--teal),#3B82F6);
+  color:#fff;padding:10px 22px;border-radius:24px;
+  font-size:.9rem;font-weight:800;z-index:400;
+  opacity:0;transition:all .3s;pointer-events:none;
+  white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4);
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── TIPS OVERLAY ──────────────────────────────────────────────── */
+#tips{
+  display:none;position:fixed;inset:0;z-index:40;pointer-events:none;
+}
+#tips.show{display:block;}
+.tip-card{
+  position:absolute;background:rgba(255,107,71,.92);
+  color:#fff;padding:9px 16px;border-radius:16px;font-size:.82rem;font-weight:800;
+  backdrop-filter:blur(4px);box-shadow:0 4px 16px rgba(0,0,0,.4);
+  animation:tipBob 2.5s ease-in-out infinite;max-width:180px;text-align:center;line-height:1.35;
+}
+.tip-card::after{content:'';position:absolute;border:8px solid transparent;}
+.tip-a{top:30%;left:50%;transform:translateX(-50%);}
+.tip-b{top:50%;left:50%;transform:translateX(-50%);background:rgba(0,212,170,.92);animation-delay:0.5s;}
+@keyframes tipBob{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-6px);}}
+
+/* ── NO IMAGE OVERLAY ──────────────────────────────────────────── */
+#noImgHint{
+  position:absolute;inset:0;z-index:20;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  background:rgba(0,0,0,.4);
+}
+#noImgHint.hidden{display:none;}
+.ni-icon{font-size:3.5rem;animation:tipBob 2s ease-in-out infinite;}
+.ni-txt{
+  font-family:'Fredoka One',cursive;font-size:1.4rem;text-align:center;
+  background:linear-gradient(135deg,var(--yellow),var(--coral));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.ni-sub{font-size:.88rem;color:rgba(255,255,255,.6);text-align:center;padding:0 32px;}
+.ni-btn{
+  pointer-events:all;
+  background:linear-gradient(135deg,var(--yellow),var(--coral));color:#fff;
+  border:none;border-radius:20px;padding:14px 28px;
+  font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;cursor:pointer;
+  box-shadow:0 6px 20px rgba(255,107,71,.4);
+}
+
+/* ── PERMISSION SCREEN ─────────────────────────────────────────── */
+#permScreen{
+  display:none;position:fixed;inset:0;z-index:300;
+  background:linear-gradient(145deg,#1a0533,#0d1b4b);
+  flex-direction:column;align-items:center;justify-content:center;gap:20px;
+  padding:32px;text-align:center;
+}
+#permScreen.show{display:flex;}
+.perm-icon{font-size:4rem;}
+.perm-title{font-family:'Fredoka One',cursive;font-size:1.8rem;color:var(--yellow);}
+.perm-sub{font-size:.9rem;color:var(--sub);line-height:1.6;max-width:280px;}
+.perm-btn{
+  background:linear-gradient(135deg,var(--coral),var(--yellow));color:#fff;
+  border:none;border-radius:20px;padding:16px 36px;
+  font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:900;cursor:pointer;
+}
+
+/* inputs hidden */
+#fileIn,#camIn{display:none;}
+
+/* canvas cursor */
+#mainCanvas{cursor:crosshair;}
+</style>
+</head>
+<body>
+
+<!-- ────────────────── WELCOME ────────────────── -->
+<div id="welcome">
+  <div class="w-bg" id="wBg"></div>
+  <div class="w-logo">🎨 ArtPal</div>
+  <p class="w-sub">Your magical drawing helper! ✨</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text"><b>📸 Pick an Image</b>Choose a photo from your gallery or snap one with the camera</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text"><b>📱 Hold Above Paper</b>Place your phone 10–20 cm above a white sheet of paper</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text"><b>✏️ Trace & Draw!</b>See the ghost image and draw the lines — like magic!</div>
+    </div>
+  </div>
+
+  <div class="w-btns">
+    <button class="w-btn btn-gallery" onclick="openGallery()">📁 Choose from Gallery</button>
+    <button class="w-btn btn-snap" onclick="openCamera()">📷 Take a Photo</button>
+  </div>
+</div>
+
+<!-- ────────────────── PERMISSION ────────────────── -->
+<div id="permScreen">
+  <div class="perm-icon">📷</div>
+  <div class="perm-title">Camera Needed!</div>
+  <div class="perm-sub">ArtPal needs your camera to project the image onto your paper. Please tap below and allow camera access when asked! 🙏</div>
+  <button class="perm-btn" onclick="retryCamera()">Allow Camera Access 🎉</button>
+</div>
+
+<!-- ────────────────── MAIN APP ────────────────── -->
+<div id="app">
+  <canvas id="mainCanvas"></canvas>
+  <video id="vid" autoplay playsinline muted></video>
+
+  <!-- No image hint -->
+  <div id="noImgHint">
+    <div class="ni-icon">🖼️</div>
+    <div class="ni-txt">No Image Loaded</div>
+    <div class="ni-sub">Tap below to choose a picture to trace!</div>
+    <button class="ni-btn" onclick="openGallery()">📁 Pick an Image</button>
+  </div>
+
+  <!-- Tips overlay -->
+  <div id="tips">
+    <div class="tip-card tip-a">👆 Drag image<br>to position it</div>
+    <div class="tip-card tip-b">🤏 Pinch to zoom<br>&amp; rotate</div>
+  </div>
+
+  <!-- Top Bar -->
+  <div id="topBar">
+    <div class="t-logo">🎨 ArtPal</div>
+    <div class="t-btns">
+      <button class="ibtn" id="btnFlip" onclick="toggleFlip()" title="Flip">↔️</button>
+      <button class="ibtn" id="btnGrid" onclick="toggleGrid()" title="Grid">⊞</button>
+      <button class="ibtn" id="btnLock" onclick="toggleLock()" title="Lock">🔓</button>
+      <button class="ibtn" onclick="openGallery()" title="New Image">📁</button>
+    </div>
+  </div>
+
+  <!-- Controls Panel -->
+  <div id="panel">
+    <div class="p-bar"></div>
+    <div class="p-drag" onclick="togglePanel()">
+      <div class="p-title">🎛️ Controls</div>
+      <button class="p-chevron" id="pChev">▾</button>
+    </div>
+    <div class="p-inner">
+
+      <!-- Opacity - primary big slider -->
+      <div class="sg">
+        <div class="sl-head">
+          <span class="sl-lbl">👻 Transparency</span>
+          <span class="sl-val" id="vOpacity">60%</span>
+        </div>
+        <input type="range" id="sOpacity" min="5" max="95" value="60">
+      </div>
+
+      <!-- Brightness + Contrast -->
+      <div class="sg-row">
+        <div class="sg">
+          <div class="sl-head">
+            <span class="sl-lbl">🌟 Bright</span>
+            <span class="sl-val" id="vBright">100%</span>
+          </div>
+          <input type="range" id="sBright" min="20" max="250" value="100">
+        </div>
+        <div class="sg">
+          <div class="sl-head">
+            <span class="sl-lbl">◑ Contrast</span>
+            <span class="sl-val" id="vContrast">100%</span>
+          </div>
+          <input type="range" id="sContrast" min="20" max="400" value="100">
+        </div>
+      </div>
+
+      <!-- More toggle -->
+      <button class="more-tog" onclick="toggleAdv()">
+        <span class="mtog-arrow" id="mArrow">▶</span> More Adjustments
+      </button>
+
+      <!-- Advanced controls -->
+      <div class="adv" id="advPanel">
+        <div class="sg-row">
+          <div class="sg">
+            <div class="sl-head">
+              <span class="sl-lbl">🎨 Color Shift</span>
+              <span class="sl-val" id="vHue">0°</span>
+            </div>
+            <input type="range" id="sHue" min="0" max="360" value="0">
+          </div>
+          <div class="sg">
+            <div class="sl-head">
+              <span class="sl-lbl">🌈 Saturation</span>
+              <span class="sl-val" id="vSat">100%</span>
+            </div>
+            <input type="range" id="sSat" min="0" max="300" value="100">
+          </div>
+        </div>
+        <div class="sg-row">
+          <div class="sg">
+            <div class="sl-head">
+              <span class="sl-lbl">🔍 Zoom</span>
+              <span class="sl-val" id="vZoom">1.0×</span>
+            </div>
+            <input type="range" id="sZoom" min="5" max="600" value="100">
+          </div>
+          <div class="sg">
+            <div class="sl-head">
+              <span class="sl-lbl">🔄 Rotate</span>
+              <span class="sl-val" id="vRot">0°</span>
+            </div>
+            <input type="range" id="sRot" min="-180" max="180" value="0">
+          </div>
+        </div>
+        <div class="sg-row">
+          <div class="sg">
+            <div class="sl-head">
+              <span class="sl-lbl">⊞ Grid Size</span>
+              <span class="sl-val" id="vGrid">60px</span>
+            </div>
+            <input type="range" id="sGrid" min="20" max="250" value="60">
+          </div>
+          <div class="sg">
+            <div class="sl-head">
+              <span class="sl-lbl">🔲 Grid Opacity</span>
+              <span class="sl-val" id="vGridOp">40%</span>
+            </div>
+            <input type="range" id="sGridOp" min="5" max="90" value="40">
+          </div>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="p-acts">
+        <button class="abtn abtn-sketch" id="btnSketch" onclick="toggleSketch()">✏️ Sketch</button>
+        <button class="abtn abtn-reset" onclick="resetAll()">↺ Reset</button>
+        <button class="abtn abtn-save" onclick="openSave()">💾 Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────── SAVE MODAL ────────────────── -->
+<div id="saveModal">
+  <div class="modal-sheet">
+    <div class="modal-title">💾 Save Your Work!</div>
+    <button class="mbtn mbtn-comp" onclick="saveComposite()">🎨 Save with Ghost Image</button>
+    <button class="mbtn mbtn-cam" onclick="saveCameraOnly()">📷 Save Camera View Only</button>
+    <button class="mbtn mbtn-cancel" onclick="closeSave()">✕ Not Now</button>
+  </div>
+</div>
+
+<!-- ────────────────── LOADING ────────────────── -->
+<div id="loading">
+  <div class="spin"></div>
+  <div class="load-txt" id="loadTxt">Starting camera…</div>
+</div>
+
+<!-- ────────────────── TOAST ────────────────── -->
+<div id="toast"></div>
+
+<!-- Hidden inputs -->
+<input type="file" id="fileIn" accept="image/*" onchange="onFile(event)">
+<input type="file" id="camIn" accept="image/*" capture="environment" onchange="onFile(event)">
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const canvas  = document.getElementById('mainCanvas');
+const ctx     = canvas.getContext('2d');
+const vid     = document.getElementById('vid');
+
+let stream    = null;
+let overlay   = null;   // current displayed image (photo or sketch)
+let photoImg  = null;   // original uploaded photo
+let sketchImg = null;   // computed sketch version
+let isSketch  = false;
+let isLocked  = false;
+let flipH     = false;
+let showGrid  = false;
+let panelOpen = true;
+let advOpen   = false;
+
+// Transform
+let panX=0,panY=0,zoom=1,rot=0;
+
+// Appearance
+let opacity=0.6,bright=100,contrast=100,hue=0,sat=100,gridSz=60,gridOp=0.4;
+
+// Touch
+let t0=null,t1=null;
+let lastDist=0,lastAngle=0;
+let panStartX=0,panStartY=0;
+let panning=false;
+
+// ═══════════════════════════════════════════════════════════
+// WELCOME BACKGROUND ANIMATION
+// ═══════════════════════════════════════════════════════════
+(()=>{
+  const emojis=['✏️','🖌️','🎨','⭐','🌟','🖍️','📏','🔮','🌈','💫','✨','🎭'];
+  const bg=document.getElementById('wBg');
+  for(let i=0;i<18;i++){
+    const s=document.createElement('span');
+    s.textContent=emojis[i%emojis.length];
+    s.style.left=Math.random()*100+'%';
+    s.style.animationDuration=(6+Math.random()*10)+'s';
+    s.style.animationDelay=(-Math.random()*12)+'s';
+    s.style.fontSize=(1.2+Math.random()*1.4)+'rem';
+    bg.appendChild(s);
+  }
+})();
+
+// ═══════════════════════════════════════════════════════════
+// CANVAS SIZING
+// ═══════════════════════════════════════════════════════════
+function resizeCanvas(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+}
+window.addEventListener('resize',resizeCanvas);
+resizeCanvas();
+
+// ═══════════════════════════════════════════════════════════
+// CAMERA
+// ═══════════════════════════════════════════════════════════
+async function startCamera(){
+  showLoad('Starting camera… 📷');
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}},
+      audio:false
+    });
+    vid.srcObject=stream;
+    await vid.play();
+    hideLoad();
+    showApp();
+    if(!overlay) showTips();
+  }catch(e){
+    hideLoad();
+    if(e.name==='NotAllowedError'||e.name==='PermissionDeniedError'){
+      document.getElementById('permScreen').classList.add('show');
+    }else{
+      // Fallback: show app without camera
+      showApp();
+      toast('⚠️ No camera — showing image only');
+    }
+  }
+}
+
+function retryCamera(){
+  document.getElementById('permScreen').classList.remove('show');
+  startCamera();
+}
+
+function showApp(){
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('app').style.display='block';
+  updateNoImgHint();
+  requestAnimationFrame(loop);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER LOOP
+// ═══════════════════════════════════════════════════════════
+function loop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Camera frame
+  if(vid.readyState>=2 && stream){
+    const vr=vid.videoWidth/vid.videoHeight;
+    const cr=canvas.width/canvas.height;
+    let sw,sh,sx,sy;
+    if(vr>cr){sh=vid.videoHeight;sw=sh*cr;sx=(vid.videoWidth-sw)/2;sy=0;}
+    else{sw=vid.videoWidth;sh=sw/cr;sx=0;sy=(vid.videoHeight-sh)/2;}
+    ctx.drawImage(vid,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+  }else{
+    ctx.fillStyle='#1a1a2e';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    // Draw dot pattern
+    ctx.fillStyle='rgba(255,255,255,0.03)';
+    for(let x=20;x<canvas.width;x+=30)
+      for(let y=20;y<canvas.height;y+=30)
+        ctx.fillRect(x,y,3,3);
+  }
+
+  // Overlay
+  const img=isSketch&&sketchImg?sketchImg:photoImg;
+  if(img){
+    ctx.save();
+    ctx.globalAlpha=opacity;
+    ctx.filter=`brightness(${bright}%) contrast(${contrast}%) hue-rotate(${hue}deg) saturate(${sat}%)`;
+    ctx.translate(canvas.width/2+panX,canvas.height/2+panY);
+    ctx.rotate(rot*Math.PI/180);
+    if(flipH)ctx.scale(-1,1);
+    ctx.scale(zoom,zoom);
+    ctx.drawImage(img,-img.width/2,-img.height/2);
+    ctx.restore();
+  }
+
+  // Grid
+  if(showGrid){
+    ctx.save();
+    ctx.strokeStyle=`rgba(255,220,50,${gridOp})`;
+    ctx.lineWidth=1;
+    for(let x=gridSz/2;x<canvas.width;x+=gridSz){
+      ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();
+    }
+    for(let y=gridSz/2;y<canvas.height;y+=gridSz){
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();
+    }
+    // Center cross
+    ctx.strokeStyle=`rgba(255,107,71,${gridOp*1.5})`;
+    ctx.lineWidth=1.5;
+    ctx.setLineDash([4,4]);
+    ctx.beginPath();ctx.moveTo(canvas.width/2,0);ctx.lineTo(canvas.width/2,canvas.height);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,canvas.height/2);ctx.lineTo(canvas.width,canvas.height/2);ctx.stroke();
+    ctx.restore();
+  }
+
+  requestAnimationFrame(loop);
+}
+
+// ═══════════════════════════════════════════════════════════
+// FILE HANDLING
+// ═══════════════════════════════════════════════════════════
+function openGallery(){
+  if(stream) document.getElementById('fileIn').click();
+  else{ document.getElementById('fileIn').click(); }
+  // Start camera after image loads if not started
+}
+
+function openCamera(){
+  document.getElementById('camIn').click();
+}
+
+function onFile(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  e.target.value='';
+  const url=URL.createObjectURL(file);
+  const img=new Image();
+  img.onload=()=>{
+    // Scale down large images
+    let w=img.width,h=img.height;
+    const MAX=1400;
+    if(w>MAX||h>MAX){
+      if(w>h){h=Math.round(h*MAX/w);w=MAX;}
+      else{w=Math.round(w*MAX/h);h=MAX;}
+      const oc=document.createElement('canvas');oc.width=w;oc.height=h;
+      oc.getContext('2d').drawImage(img,0,0,w,h);
+      const scaled=new Image();
+      scaled.onload=()=>{
+        photoImg=scaled;
+        overlay=scaled;
+        URL.revokeObjectURL(url);
+        afterImageLoad();
+      };
+      scaled.src=oc.toDataURL('image/jpeg',0.92);
+    }else{
+      photoImg=img;
+      overlay=img;
+      afterImageLoad();
+    }
+  };
+  img.src=url;
+}
+
+function afterImageLoad(){
+  fitToScreen();
+  buildSketch();
+  updateNoImgHint();
+  if(!stream) startCamera();
+  else toast('🖼️ Image loaded! Position it over your paper.');
+}
+
+function fitToScreen(){
+  if(!photoImg)return;
+  panX=0;panY=0;rot=0;flipH=false;
+  const sw=canvas.width/photoImg.width;
+  const sh=canvas.height/photoImg.height;
+  zoom=Math.min(sw,sh)*0.85;
+  document.getElementById('sZoom').value=zoom*100;
+  document.getElementById('sRot').value=0;
+  updateSliderUI('sZoom',zoom*100,5,600);
+  updateSliderUI('sRot',0,-180,180);
+  setVal('vZoom',zoom.toFixed(2)+'×');
+  setVal('vRot','0°');
+  document.getElementById('btnFlip').classList.remove('on');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SKETCH / EDGE DETECTION
+// ═══════════════════════════════════════════════════════════
+function buildSketch(){
+  if(!photoImg)return;
+  const oc=document.createElement('canvas');
+  oc.width=photoImg.width;oc.height=photoImg.height;
+  const oc2=oc.getContext('2d');
+  oc2.drawImage(photoImg,0,0);
+  const id=oc2.getImageData(0,0,oc.width,oc.height);
+  const d=id.data,w=oc.width,h=oc.height;
+
+  // Grayscale
+  const g=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++){
+    g[i]=(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2]);
+  }
+
+  // Gaussian blur (3x3)
+  const gb=new Float32Array(w*h);
+  const gk=[1,2,1,2,4,2,1,2,1];
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      let s=0;let ki=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)s+=g[(y+dy)*w+(x+dx)]*gk[ki++];
+      gb[y*w+x]=s/16;
+    }
+  }
+
+  // Sobel
+  const out=new ImageData(w,h);
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      const gx=(-gb[(y-1)*w+(x-1)]+gb[(y-1)*w+(x+1)]
+               -2*gb[y*w+(x-1)]+2*gb[y*w+(x+1)]
+               -gb[(y+1)*w+(x-1)]+gb[(y+1)*w+(x+1)]);
+      const gy=(-gb[(y-1)*w+(x-1)]-2*gb[(y-1)*w+x]-gb[(y-1)*w+(x+1)]
+               +gb[(y+1)*w+(x-1)]+2*gb[(y+1)*w+x]+gb[(y+1)*w+(x+1)]);
+      const mag=Math.min(255,Math.sqrt(gx*gx+gy*gy)*2.2);
+      const idx=(y*w+x)*4;
+      out.data[idx]=20;out.data[idx+1]=20;out.data[idx+2]=60;
+      out.data[idx+3]=mag;
+    }
+  }
+  oc2.putImageData(out,0,0);
+  const si=new Image();
+  si.src=oc.toDataURL();
+  si.onload=()=>{sketchImg=si;};
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOUCH EVENTS
+// ═══════════════════════════════════════════════════════════
+canvas.addEventListener('touchstart',e=>{
+  if(isLocked)return;
+  e.preventDefault();
+  const ts=e.touches;
+  if(ts.length===1){
+    panning=true;
+    panStartX=ts[0].clientX-panX;
+    panStartY=ts[0].clientY-panY;
+    t1=null;
+  }else if(ts.length>=2){
+    panning=false;
+    t0={x:ts[0].clientX,y:ts[0].clientY};
+    t1={x:ts[1].clientX,y:ts[1].clientY};
+    lastDist=dist(t0,t1);
+    lastAngle=angle(t0,t1);
+  }
+},{passive:false});
+
+canvas.addEventListener('touchmove',e=>{
+  if(isLocked)return;
+  e.preventDefault();
+  const ts=e.touches;
+  if(ts.length===1&&panning){
+    panX=ts[0].clientX-panStartX;
+    panY=ts[0].clientY-panStartY;
+  }else if(ts.length>=2){
+    const a={x:ts[0].clientX,y:ts[0].clientY};
+    const b={x:ts[1].clientX,y:ts[1].clientY};
+    const nd=dist(a,b);
+    const na=angle(a,b);
+    zoom*=nd/lastDist;
+    zoom=Math.max(0.05,Math.min(10,zoom));
+    rot+=(na-lastAngle)*180/Math.PI;
+    lastDist=nd;lastAngle=na;
+    // Update sliders
+    document.getElementById('sZoom').value=zoom*100;
+    document.getElementById('sRot').value=Math.max(-180,Math.min(180,rot));
+    updateSliderUI('sZoom',zoom*100,5,600);
+    updateSliderUI('sRot',Math.max(-180,Math.min(180,rot)),-180,180);
+    setVal('vZoom',zoom.toFixed(2)+'×');
+    setVal('vRot',Math.round(rot)+'°');
+  }
+},{passive:false});
+
+canvas.addEventListener('touchend',e=>{
+  if(e.touches.length<2){t1=null;}
+  if(e.touches.length===1){
+    panning=true;
+    panStartX=e.touches[0].clientX-panX;
+    panStartY=e.touches[0].clientY-panY;
+  }else if(e.touches.length===0){panning=false;}
+});
+
+function dist(a,b){return Math.hypot(b.x-a.x,b.y-a.y);}
+function angle(a,b){return Math.atan2(b.y-a.y,b.x-a.x);}
+
+// ═══════════════════════════════════════════════════════════
+// SLIDERS
+// ═══════════════════════════════════════════════════════════
+function updateSliderUI(id,val,min,max){
+  const pct=((val-min)/(max-min)*100).toFixed(1)+'%';
+  document.getElementById(id).style.setProperty('--p',pct);
+}
+function setVal(id,txt){document.getElementById(id).textContent=txt;}
+
+function bindSlider(id,min,max,cb,valId,fmt){
+  const el=document.getElementById(id);
+  el.addEventListener('input',()=>{
+    const v=parseFloat(el.value);
+    updateSliderUI(id,v,min,max);
+    if(valId)setVal(valId,fmt?fmt(v):v);
+    cb(v);
+  });
+  updateSliderUI(id,parseFloat(el.value),min,max);
+}
+
+bindSlider('sOpacity',5,95,v=>{opacity=v/100;},           'vOpacity',v=>Math.round(v)+'%');
+bindSlider('sBright', 20,250,v=>{bright=v;},               'vBright', v=>Math.round(v)+'%');
+bindSlider('sContrast',20,400,v=>{contrast=v;},            'vContrast',v=>Math.round(v)+'%');
+bindSlider('sHue',    0,360,v=>{hue=v;},                  'vHue',    v=>Math.round(v)+'°');
+bindSlider('sSat',    0,300,v=>{sat=v;},                  'vSat',    v=>Math.round(v)+'%');
+bindSlider('sZoom',   5,600,v=>{zoom=v/100;},             'vZoom',   v=>(v/100).toFixed(2)+'×');
+bindSlider('sRot',    -180,180,v=>{rot=v;},               'vRot',    v=>Math.round(v)+'°');
+bindSlider('sGrid',   20,250,v=>{gridSz=v;},              'vGrid',   v=>Math.round(v)+'px');
+bindSlider('sGridOp', 5,90,v=>{gridOp=v/100;},            'vGridOp', v=>Math.round(v)+'%');
+
+// ═══════════════════════════════════════════════════════════
+// TOGGLES
+// ═══════════════════════════════════════════════════════════
+function toggleFlip(){
+  flipH=!flipH;
+  document.getElementById('btnFlip').classList.toggle('on',flipH);
+  toast(flipH?'↔️ Flipped!':'↔️ Unflipped!');
+}
+
+function toggleGrid(){
+  showGrid=!showGrid;
+  document.getElementById('btnGrid').classList.toggle('on-teal',showGrid);
+  toast(showGrid?'⊞ Grid ON':'⊞ Grid OFF');
+}
+
+function toggleLock(){
+  isLocked=!isLocked;
+  const b=document.getElementById('btnLock');
+  b.textContent=isLocked?'🔒':'🔓';
+  b.classList.toggle('on',isLocked);
+  toast(isLocked?'🔒 Image locked in place!':'🔓 Image unlocked!');
+}
+
+function toggleSketch(){
+  if(!sketchImg){toast('📸 Load an image first!');return;}
+  isSketch=!isSketch;
+  const b=document.getElementById('btnSketch');
+  b.textContent=isSketch?'🖼️ Photo':'✏️ Sketch';
+  b.style.background=isSketch
+    ?'linear-gradient(135deg,#FFD23F,#FF6B47)'
+    :'linear-gradient(135deg,#B8B5FF,#FF79C6)';
+  toast(isSketch?'✏️ Sketch mode — see the outlines!':'🖼️ Photo mode on!');
+}
+
+let panelMini=false;
+function togglePanel(){
+  panelMini=!panelMini;
+  document.getElementById('panel').classList.toggle('mini',panelMini);
+  document.getElementById('pChev').textContent=panelMini?'▴':'▾';
+}
+
+let advShown=false;
+function toggleAdv(){
+  advShown=!advShown;
+  document.getElementById('advPanel').classList.toggle('open',advShown);
+  document.getElementById('mArrow').classList.toggle('open',advShown);
+}
+
+function resetAll(){
+  opacity=0.6;bright=100;contrast=100;hue=0;sat=100;
+  flipH=false;
+  document.getElementById('sOpacity').value=60;
+  document.getElementById('sBright').value=100;
+  document.getElementById('sContrast').value=100;
+  document.getElementById('sHue').value=0;
+  document.getElementById('sSat').value=100;
+  ['sOpacity','sBright','sContrast','sHue','sSat'].forEach(id=>{
+    const el=document.getElementById(id);
+    const min=parseFloat(el.min),max=parseFloat(el.max),val=parseFloat(el.value);
+    updateSliderUI(id,val,min,max);
+  });
+  setVal('vOpacity','60%');setVal('vBright','100%');setVal('vContrast','100%');
+  setVal('vHue','0°');setVal('vSat','100%');
+  document.getElementById('btnFlip').classList.remove('on');
+  if(photoImg)fitToScreen();
+  toast('↺ Settings reset!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SAVE
+// ═══════════════════════════════════════════════════════════
+function openSave(){document.getElementById('saveModal').classList.add('open');}
+function closeSave(){document.getElementById('saveModal').classList.remove('open');}
+
+function saveComposite(){
+  const link=document.createElement('a');
+  link.download='artpal-'+Date.now()+'.png';
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+  closeSave();
+  toast('💾 Saved with overlay!');
+}
+
+function saveCameraOnly(){
+  const oc=document.createElement('canvas');
+  oc.width=canvas.width;oc.height=canvas.height;
+  const oc2=oc.getContext('2d');
+  if(vid.readyState>=2&&stream){
+    const vr=vid.videoWidth/vid.videoHeight;
+    const cr=canvas.width/canvas.height;
+    let sw,sh,sx,sy;
+    if(vr>cr){sh=vid.videoHeight;sw=sh*cr;sx=(vid.videoWidth-sw)/2;sy=0;}
+    else{sw=vid.videoWidth;sh=sw/cr;sx=0;sy=(vid.videoHeight-sh)/2;}
+    oc2.drawImage(vid,sx,sy,sw,sh,0,0,oc.width,oc.height);
+  }else{
+    oc2.fillStyle='#1a1a2e';oc2.fillRect(0,0,oc.width,oc.height);
+  }
+  const link=document.createElement('a');
+  link.download='artpal-photo-'+Date.now()+'.png';
+  link.href=oc.toDataURL('image/png');
+  link.click();
+  closeSave();
+  toast('📷 Camera view saved!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// TIPS OVERLAY
+// ═══════════════════════════════════════════════════════════
+function showTips(){
+  if(localStorage.getItem('artpal-tipsShown'))return;
+  const t=document.getElementById('tips');
+  t.classList.add('show');
+  setTimeout(()=>{
+    t.classList.remove('show');
+    localStorage.setItem('artpal-tipsShown','1');
+  },5000);
+}
+
+// ═══════════════════════════════════════════════════════════
+// NO IMAGE HINT
+// ═══════════════════════════════════════════════════════════
+function updateNoImgHint(){
+  const el=document.getElementById('noImgHint');
+  el.classList.toggle('hidden',!!photoImg);
+}
+
+// ═══════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+
+// ═══════════════════════════════════════════════════════════
+// LOADING
+// ═══════════════════════════════════════════════════════════
+function showLoad(msg='Loading…'){
+  document.getElementById('loadTxt').textContent=msg;
+  document.getElementById('loading').classList.add('show');
+}
+function hideLoad(){document.getElementById('loading').classList.remove('show');}
+
+// ═══════════════════════════════════════════════════════════
+// SETTINGS PERSISTENCE
+// ═══════════════════════════════════════════════════════════
+function saveSettings(){
+  try{
+    localStorage.setItem('artpal-cfg',JSON.stringify({
+      opacity,bright,contrast,hue,sat,gridSz,gridOp,showGrid
+    }));
+  }catch(e){}
+}
+
+function loadSettings(){
+  try{
+    const c=JSON.parse(localStorage.getItem('artpal-cfg'));
+    if(!c)return;
+    opacity=c.opacity??0.6;bright=c.bright??100;contrast=c.contrast??100;
+    hue=c.hue??0;sat=c.sat??100;gridSz=c.gridSz??60;gridOp=c.gridOp??0.4;
+    showGrid=c.showGrid??false;
+
+    const vals=[
+      ['sOpacity',opacity*100,5,95,v=>Math.round(v)+'%','vOpacity'],
+      ['sBright',bright,20,250,v=>Math.round(v)+'%','vBright'],
+      ['sContrast',contrast,20,400,v=>Math.round(v)+'%','vContrast'],
+      ['sHue',hue,0,360,v=>Math.round(v)+'°','vHue'],
+      ['sSat',sat,0,300,v=>Math.round(v)+'%','vSat'],
+      ['sGrid',gridSz,20,250,v=>Math.round(v)+'px','vGrid'],
+      ['sGridOp',gridOp*100,5,90,v=>Math.round(v)+'%','vGridOp'],
+    ];
+    vals.forEach(([id,val,mn,mx,fmt,vid])=>{
+      document.getElementById(id).value=val;
+      updateSliderUI(id,val,mn,mx);
+      setVal(vid,fmt(val));
+    });
+    document.getElementById('btnGrid').classList.toggle('on-teal',showGrid);
+  }catch(e){}
+}
+
+window.addEventListener('beforeunload',saveSettings);
+window.addEventListener('pagehide',saveSettings);
+loadSettings();
+
+// ═══════════════════════════════════════════════════════════
+// PREVENT DEFAULT SCROLL/ZOOM ON BODY
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('touchmove',e=>{
+  if(e.target===canvas)e.preventDefault();
+},{passive:false});
+
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('gesturechange',e=>e.preventDefault());
+</script>
+</body>
+</html>
